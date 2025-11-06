@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>iprev</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#vanta-bg{height:100%}
+    body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;line-height:1.4}
+    #vanta-bg{position:fixed;inset:0;z-index:0}
+    .center-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;min-width:330px;max-width:430px;background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);padding:40px;border-radius:16px;text-align:center;color:#fff;border:2px solid rgba(255,255,255,0.7)}
+    h1{font-size:32px;margin-bottom:16px}
+    p{font-size:22px;margin-top:12px}
+    .glitch{position:relative;display:inline-block;font-size:22px}
+    .glitch:before,.glitch:after{content:attr(data-text);position:absolute;left:0;top:0;overflow:hidden;clip:rect(0,900px,0,0)}
+    .glitch:before{animation:gl1 0.8s linear infinite;color:#00ffea}
+    .glitch:after{animation:gl2 1s linear infinite;color:#ff00e6}
+    @keyframes gl1{0%{clip:rect(0,9999px,8px,0)}20%{clip:rect(0,9999px,22px,0)}40%{clip:rect(0,9999px,14px,0)}60%{clip:rect(0,9999px,30px,0)}80%{clip:rect(0,9999px,18px,0)}100%{clip:rect(0,9999px,8px,0)}}
+    @keyframes gl2{0%{clip:rect(0,9999px,26px,0)}20%{clip:rect(0,9999px,10px,0)}40%{clip:rect(0,9999px,36px,0)}60%{clip:rect(0,9999px,14px,0)}80%{clip:rect(0,9999px,4px,0)}100%{clip:rect(0,9999px,26px,0)}}
+  </style>
+</head>
+<body>
+  <div id="vanta-bg"></div>
+  <div class="center-card">
+    <h1>is my ip a residential? lets find out!</h1>
+    <p id="ip"></p>
+    <p id="type"></p>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded',function(){
+      if(typeof VANTA!=='undefined'&&VANTA.CELLS){VANTA.CELLS({el:'#vanta-bg',mouseControls:true,touchControls:true,gyroControls:false,minHeight:200,minWidth:200,scale:1,color2:0x99f235,backgroundAlpha:0})}
+    })
+  </script>
+  <script>
+    const ipEl=document.getElementById('ip');
+    const typeEl=document.getElementById('type');
+    async function getIP(){
+      try{
+        const r=await fetch('https://api.ipify.org?format=json');
+        const d=await r.json();
+        ipEl.textContent=d.ip;
+        const info=await fetch(`https://ipapi.co/${d.ip}/json/`);
+        const j=await info.json();
+        const org=(j.org||'').toLowerCase();
+        const residentialWords=['communications','cable','mobile','telecom','fiber','spectrum','verizon','comcast','charter','xfinity','att','at&t'];
+        const res=residentialWords.some(w=>org.includes(w));
+        typeEl.textContent=res?'yeah its residential':'nope, probaly not residential';
+      }catch(e){typeEl.textContent='Unable to determine';}
+    }
+    getIP();
+  </script>
+</body>
+</html>
